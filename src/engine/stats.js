@@ -96,6 +96,9 @@ export function computeStats(data) {
   const daysCovered = weeks.length * 7 + sum(spans, (s) => daysBetween(s.start, s.end));
   const motion = {
     hasData: steps > 0 || distanceM > 0,
+    // A steps-only source (date,steps CSV, step_count-only records) carries no
+    // distance at all; the screens and the card must not print "0.0 km" for it.
+    hasDistance: distanceM > 0,
     steps: Math.round(steps),
     distanceM: Math.round(distanceM),
     distanceKm: Math.round(distanceM / 100) / 10,

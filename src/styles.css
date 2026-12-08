@@ -169,6 +169,10 @@ ul.list .sub { grid-column: 1 / -1; font-size: 13px; color: var(--muted); margin
 .loaded .ok { color: var(--accent); font-weight: 800; }
 .loaded .err { color: #ff8a80; font-weight: 700; }
 .loaded div + div { margin-top: 4px; }
+.coverage { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.coverage b { color: var(--ink); }
+.coverage .k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+.coverage .badge { margin: 0 0 0 6px; }
 .yearpick { margin-top: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .yearpick select { background: var(--bg2); color: var(--ink); border: 1px solid var(--muted); border-radius: 8px; padding: 6px 10px; }
 details.formats { margin-top: 14px; font-size: 13px; color: var(--muted); }

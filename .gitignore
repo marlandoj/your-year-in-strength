@@ -17,6 +17,7 @@ data-census/
 .factory-seed.json
 run.log
 TASK.md
+FIX-NOTES.md
 RESULT.md
 DATA-NOTES.md
 FITNESS-BUILD-PLAN.md

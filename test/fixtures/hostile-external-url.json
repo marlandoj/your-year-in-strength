@@ -1,0 +1,39 @@
+{
+ "format": "year-in-strength/1",
+ "title": "Hostile <img src=\"https://evil.example/title.png\">",
+ "subject": "Mallory",
+ "year": 2026,
+ "generated_at": "2026-12-01",
+ "sources": ["https://evil.example/source"],
+ "notes": ["<img src=\"https://evil.example/note.png\">"],
+ "activity": {
+  "weeks": [{"week_start": "2026-03-02", "steps": 40000, "distance_m": 30000, "active_kcal": 0}],
+  "days": [],
+  "spans": []
+ },
+ "workouts": {
+  "sessions": [{"start": "2026-03-03T07:00:00", "end": "2026-03-03T08:00:00", "type": "running", "duration_s": 3600, "distance_m": 9000, "kcal": 0, "hr_avg": null, "hr_max": null, "source": "https://evil.example/src"}],
+  "spans": []
+ },
+ "strength": {
+  "source": "hevy",
+  "sessions": [{"start": "2026-03-04T06:00:00", "end": "2026-03-04T07:00:00", "title": "<img src=\"https://evil.example/t.png\">", "sets": 3, "reps": 30, "volume_lbs": 3000, "exercises": [{"name": "<img src=\"https://evil.example/e.png\" onerror=\"alert(1)\">", "sets": 3, "reps": 30, "volume_lbs": 3000, "max_weight_lbs": 100}]}]
+ },
+ "outdoors": {
+  "confirmed": [{"date": "2026-03-05", "place": "<img src=\"https://evil.example/p.png\">", "activity": "Hike", "note": "![x](https://evil.example/md.png)"}],
+  "leads": []
+ },
+ "race": {
+  "name": "Evil 5K",
+  "date": "2026-03-07",
+  "start": "2026-03-07T08:00:00",
+  "place": "Nowhere",
+  "distance_km": 5,
+  "distance_mi": 3.1,
+  "time_s": 1500,
+  "pace_sec_per_mi": 484,
+  "splits": [{"label": "Finish", "distance_mi": 3.1, "time_s": 1500}],
+  "photo": "https://evil.example/pixel.png",
+  "photo_credit": "https://evil.example/credit"
+ }
+}

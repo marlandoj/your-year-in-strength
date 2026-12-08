@@ -68,6 +68,56 @@ export function mergeYearData(a, b) {
   return a;
 }
 
+// Double-count guard. Several dropped files can describe the same records: an
+// export pulled twice, two Health Connect pulls whose windows overlap, the same
+// Hevy CSV next to a year-in-strength JSON derived from it. Collapse records
+// that share a natural key so nothing is counted twice:
+//   weekly / daily rollups  one per Monday / per day; the fuller one (largest
+//                           step count) wins, mirroring the Samsung per-day rule
+//   workout sessions        same start date-time, type and duration
+//   strength sessions       same start date-time and title
+//   aggregate spans         identical start, end, label and totals
+//   outings / leads         same date, place and activity
+// Mutates and returns d; the second return value counts what was dropped.
+export function dedupeYearData(d) {
+  const dropped = { weeks: 0, days: 0, workouts: 0, strength: 0, spans: 0, outings: 0 };
+  const largest = (list, key, size, bucket) => {
+    const map = new Map();
+    for (const x of list) {
+      const k = key(x);
+      const prev = map.get(k);
+      if (prev === undefined) map.set(k, x);
+      else {
+        dropped[bucket]++;
+        if (size(x) > size(prev)) map.set(k, x);
+      }
+    }
+    return [...map.values()];
+  };
+  const first = (list, key, bucket) => {
+    const seen = new Set();
+    return list.filter((x) => {
+      const k = key(x);
+      if (seen.has(k)) {
+        dropped[bucket]++;
+        return false;
+      }
+      seen.add(k);
+      return true;
+    });
+  };
+  d.activity.weeks = largest(d.activity.weeks, (w) => w.weekStart, (w) => w.steps, "weeks");
+  d.activity.days = largest(d.activity.days, (x) => x.date, (x) => x.steps, "days");
+  d.activity.spans = first(d.activity.spans, (s) => `${s.start}|${s.end}|${s.label}|${s.steps}|${s.distanceM}`, "spans");
+  d.workouts.sessions = first(d.workouts.sessions, (s) => `${s.start}|${s.type}|${Math.round(s.durationS || 0)}`, "workouts");
+  d.workouts.spans = first(d.workouts.spans, (s) => `${s.start}|${s.end}|${s.label}|${s.count}`, "spans");
+  d.strength.sessions = first(d.strength.sessions, (s) => `${s.start}|${s.title}`, "strength");
+  d.outdoors.confirmed = first(d.outdoors.confirmed, (o) => `${o.date}|${o.place}|${o.activity}`, "outings");
+  d.outdoors.leads = first(d.outdoors.leads, (o) => `${o.date}|${o.place}|${o.activity}`, "outings");
+  dropped.total = Object.values(dropped).reduce((a, n) => a + n, 0);
+  return dropped;
+}
+
 // Every calendar year that has at least one dated record.
 export function yearsPresent(d) {
   const years = new Set();

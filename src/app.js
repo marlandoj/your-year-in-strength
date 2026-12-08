@@ -5,10 +5,11 @@
 import { loadFiles } from "./engine/loader.js";
 import { computeStats } from "./engine/stats.js";
 import { ARCHETYPES, THRESHOLDS } from "./engine/archetype.js";
-import { fmtInt, fmtKm, fmtDuration, fmtPace, fmtTons } from "./engine/format.js";
+import { fmtInt, fmtKm, fmtTons } from "./engine/format.js";
 import { fmtDate, monthLabel } from "./engine/dates.js";
 import { monthlyChart } from "./chart.js";
 import { esc, el, countUp, fitText } from "./ui.js";
+import { eyebrow, motionHtml, closerHtml, loadCoverageHtml, duplicatesNote } from "./templates.js";
 import { renderCardCanvas, canvasToPngBlob, CARD_W, CARD_H } from "./card.js";
 
 const SAMPLE_URL = "sample/marlando-2026.json";
@@ -40,22 +41,13 @@ const SCREENS = [
   { id: "card", title: "Archetype", render: renderCard },
 ];
 
-function eyebrow(i, text) {
-  return `<p class="eyebrow"><span class="n">${String(i).padStart(2, "0")}</span>${esc(text)}</p>`;
-}
-
-function coverageNote(stats) {
-  const c = stats.coverage;
-  if (!c.start) return "";
-  if (!c.partial) return "";
-  return `<p class="foot">Partial year: data covers <b>${esc(fmtDate(c.start))} → ${esc(fmtDate(c.end))}</b>. The story only counts what the file holds.</p>`;
-}
-
 function renderLoad() {
   const r = state.loaded;
   const hasFiles = state.files.length > 0;
   const loadedList = r
-    ? `<div class="loaded">${r.loaded.map((f) => `<div><span class="ok">✓</span> ${esc(f.name)} <span class="foot">${esc(f.kind)} · ${esc(f.detail)}</span></div>`).join("")}${r.errors.map((e) => `<div><span class="err">✕</span> ${esc(e)}</div>`).join("")}</div>`
+    ? `<div class="loaded">${r.loaded.map((f) => `<div><span class="ok">✓</span> ${esc(f.name)} <span class="foot">${esc(f.kind)} · ${esc(f.detail)}</span></div>`).join("")}${r.errors.map((e) => `<div><span class="err">✕</span> ${esc(e)}</div>`).join("")}</div>` +
+      duplicatesNote(r.duplicates) +
+      (state.stats ? loadCoverageHtml(state.stats) : "")
     : "";
   const yearPick =
     r && r.years.length > 1
@@ -95,26 +87,10 @@ function renderLoad() {
     </section>`);
 }
 
+// Motion and closer templates live in templates.js (DOM-free) so the
+// steps-only, partial-year and hostile-file fixtures can render them in tests.
 function renderMotion(stats) {
-  const m = stats.motion;
-  if (!m.hasData) {
-    return el(`<section class="screen">${eyebrow(1, "The Year in Motion")}
-      <h2 class="big">No step data in this file.</h2>
-      <p class="lede">This chapter needs step or distance records (Health Connect / Samsung Health). The rest of the story still runs on what was loaded.</p>${coverageNote(stats)}</section>`);
-  }
-  return el(`<section class="screen">${eyebrow(1, "The Year in Motion")}
-    <p class="lede">In ${esc(stats.year)} ${stats.subject ? esc(stats.subject) + " took" : "you took"}</p>
-    <h2 class="huge" data-count="${m.steps}">${fmtInt(m.steps)}</h2>
-    <p class="unit">steps</p>
-    <div class="stats">
-      <div class="stat"><div class="v">${esc(fmtKm(m.distanceKm).replace(" km", ""))}</div><div class="k">km on foot</div></div>
-      <div class="stat"><div class="v">${fmtInt(m.distanceMi)}</div><div class="k">miles</div></div>
-      <div class="stat"><div class="v">${fmtInt(m.avgDaySteps)}</div><div class="k">steps a day</div></div>
-    </div>
-    <div class="spacer"></div>
-    ${coverageNote(stats)}
-    ${m.spans.length ? `<p class="foot">${esc(fmtDate(m.spans[0].start))} – ${esc(fmtDate(m.spans[0].end))} is carried as one aggregate; weekly detail starts ${esc(fmtDate(m.weeklySeries[0]?.weekStart))}.</p>` : ""}
-  </section>`);
+  return el(motionHtml(stats));
 }
 
 function renderPeak(stats) {
@@ -212,35 +188,7 @@ function renderOutdoors(stats) {
 }
 
 function renderCloser(stats) {
-  const c = stats.closer;
-  if (c.kind === "race") {
-    const splits = c.splits && c.splits.length ? `<div class="splits">${c.splits.map((s) => `<div><div class="d">${esc(s.label)}</div><div class="t">${esc(fmtDuration(s.timeS))}</div></div>`).join("")}</div>` : "";
-    const photo = c.photo ? `<div class="photo-wrap"><img src="${esc(c.photo)}" alt="${esc(stats.subject || "The runner")} on the course at the ${esc(c.name)}" /></div>` : "";
-    return el(`<section class="screen photo">${photo}
-      <div class="body">${eyebrow(6, "The Closer")}
-        <h2 class="big">${esc(c.name)}</h2>
-        <p class="lede"><b>${esc(fmtDate(c.date, { year: true }))}</b>${c.place ? ` · ${esc(c.place)}` : ""}</p>
-        <h3 class="huge small" style="margin-top:10px">${esc(fmtDuration(c.timeS))}</h3>
-        <p class="unit">${esc(String(c.distanceMi))} mi · ${esc(fmtPace(c.paceSecPerMi))}</p>
-        ${splits}
-        <div class="spacer"></div>
-        ${c.photoCredit ? `<p class="foot">${esc(c.photoCredit)}</p>` : ""}
-      </div></section>`);
-  }
-  if (c.kind === "lastSession") {
-    return el(`<section class="screen">${eyebrow(6, "The Closer")}
-      <p class="lede">The last session of the year:</p>
-      <h2 class="big">${esc(c.title)}</h2>
-      <p class="unit">${esc(fmtDate(c.date, { year: true }))}</p>
-      <div class="stats">
-        ${c.minutes ? `<div class="stat"><div class="v">${fmtInt(c.minutes)}</div><div class="k">minutes</div></div>` : ""}
-        ${c.sets ? `<div class="stat"><div class="v">${fmtInt(c.sets)}</div><div class="k">sets</div></div>` : ""}
-        ${c.volumeLbs ? `<div class="stat"><div class="v">${fmtInt(c.volumeLbs)}</div><div class="k">lbs</div></div>` : ""}
-        ${c.distanceKm ? `<div class="stat"><div class="v">${esc(fmtKm(c.distanceKm))}</div><div class="k">distance</div></div>` : ""}
-      </div>
-      <div class="spacer"></div></section>`);
-  }
-  return el(`<section class="screen">${eyebrow(6, "The Closer")}<h2 class="big">No sessions to close on.</h2><p class="lede">Load a workout or strength export to get a closing session.</p></section>`);
+  return el(closerHtml(stats));
 }
 
 function renderCard(stats) {

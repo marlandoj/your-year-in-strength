@@ -14,6 +14,15 @@ export function looksLikeSampleFormat(json) {
   return !!json && typeof json === "object" && json.format === FORMAT_ID;
 }
 
+// The only field in any supported format that can name a resource to load is
+// race.photo. A user-supplied file must never make the page fetch anything, so
+// a photo is shown only when it names a bundled asset: a plain file name under
+// photos/ with an image extension. No scheme, no host, no "..", no data: URI.
+const BUNDLED_PHOTO = /^photos\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|webp)$/i;
+export function isBundledAssetPath(p) {
+  return typeof p === "string" && !p.includes("..") && BUNDLED_PHOTO.test(p);
+}
+
 const num = (v, fallback = 0) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
 const nnum = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const str = (v, fallback = "") => (typeof v === "string" ? v : fallback);
@@ -136,6 +145,11 @@ export function parseSampleFormat(json) {
 
   if (json.race && typeof json.race === "object") {
     const r = json.race;
+    const photo = str(r.photo) || null;
+    const photoOk = photo != null && isBundledAssetPath(photo);
+    if (photo != null && !photoOk) {
+      d.meta.notes.push(`Race photo omitted: ${JSON.stringify(photo.slice(0, 80))} is not a bundled asset. Only photos/ files shipped with the site are shown; nothing external is fetched.`);
+    }
     d.race = {
       name: str(r.name, "Race"),
       date: reqDate(r.date, "race.date"),
@@ -146,7 +160,7 @@ export function parseSampleFormat(json) {
       timeS: num(r.time_s),
       paceSecPerMi: nnum(r.pace_sec_per_mi),
       splits: (r.splits || []).map((s) => ({ label: str(s.label), distanceMi: num(s.distance_mi), timeS: num(s.time_s) })),
-      photo: str(r.photo) || null,
+      photo: photoOk ? photo : null,
       photoCredit: str(r.photo_credit) || null,
     };
   }

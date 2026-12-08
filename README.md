@@ -94,6 +94,27 @@ Open the site, drop one or more files on the load screen (or tap it to pick), th
 Dates are treated as local calendar dates as written in the file; weeks run Monday to
 Sunday.
 
+What the loader guarantees, whatever you drop:
+
+- **Nothing is counted twice.** Files are merged, then records that appear in more than
+  one file are collapsed before any stat is computed: one rollup per week and per day
+  (the fuller one wins), one workout per start time + type + duration, one strength
+  session per start time + title, one copy of each aggregate span and outing. The load
+  screen says how many records were collapsed. Hevy sessions and watch-tracked workouts
+  are separate ledgers ("224 workouts tracked … 155 of them logged set by set"), never
+  added together in a headline.
+- **The covered span is always shown.** After load, and again on the Year in Motion
+  screen, you see the first and last dated record. When they cover fewer than 300 days
+  the story carries a plain partial-year notice: every number reflects that span only.
+- **Missing data is hidden, not zeroed.** A steps-only file (no distance column) shows a
+  dash in place of the kilometre tile; it never prints "0.0 km". The card follows the
+  same rule.
+- **Nothing is fetched because of your file.** The only field in any format that can
+  name a resource is `race.photo`, and it is shown only when it names a bundled asset
+  (`photos/<name>.jpg|png|webp`). External URLs, `data:` URIs and paths outside
+  `photos/` are dropped with a note on the load screen. Every other string from your
+  file is rendered as escaped text.
+
 ## Run, build, verify
 
 Requires Node 20+ (tested on 22). No `npm install`: there are no dependencies, and
@@ -110,7 +131,9 @@ bash verify.sh                     # the whole battery; exits non-zero on any fa
 
 `verify.sh` runs: the raw-seed guard, a determinism check of the derived sample,
 the unit tests (parsers, acceptance fixtures, empty-file and partial-year handling,
-archetype rule, card spec), a production build, and a build smoke check that imports
+archetype rule, card spec, and `test/findings.test.mjs`: steps-only display,
+partial-year notice, double-count guard, external-resource audit), a production build,
+and a build smoke check that imports
 every shipped module, runs the engine on the shipped sample and, when a Chromium is
 available (`CHROME=/path/to/chrome`, or a Playwright install under `~/.cache`), opens
 the built site headless with `?selftest=1` to confirm the in-browser engine and the
@@ -148,6 +171,7 @@ headline stats only.
 src/            the app (plain ES modules, served as-is)
   engine/       loaders + stats engine, DOM-free and unit-tested
   app.js        story controller and screens
+  templates.js  DOM-free HTML for the motion/closer screens and the coverage notice (fixture-tested)
   card.js       1080×1920 canvas card
   chart.js      monthly rhythm SVG
 public/         sample JSON and the race photos

@@ -24,7 +24,7 @@ const bad = (m) => {
 };
 
 // 1. files + references
-const required = ["index.html", "styles.css", "app.js", "card.js", "chart.js", "ui.js", "engine/stats.js", "engine/loader.js", "sample/marlando-2026.json", "photos/race-finish.jpg"];
+const required = ["index.html", "styles.css", "app.js", "card.js", "chart.js", "ui.js", "templates.js", "engine/stats.js", "engine/loader.js", "sample/marlando-2026.json", "photos/race-finish.jpg"];
 for (const f of required) existsSync(join(DIST, f)) ? ok(`dist/${f}`) : bad(`missing dist/${f}`);
 const html = readFileSync(join(DIST, "index.html"), "utf8");
 for (const m of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) {

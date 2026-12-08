@@ -1,0 +1,5 @@
+{"records":[
+{"active_duration_sec":2754.841,"distance_meters":3382.47,"end_datetime":"2026-10-04 08:51:21","energy_burned_kcal":135.95,"hr_average_bpm":113.0,"hr_max_bpm":147.0,"id":"hc_1","start_datetime":"2026-10-04 08:05:26","timezone":"-07:00","workout_type":"walking"},
+{"active_duration_sec":3600,"distance_meters":8000,"end_datetime":"2026-11-15 09:00:00","id":"hc_4","start_datetime":"2026-11-15 08:00:00","workout_type":"HIKING"},
+{"active_duration_sec":1800,"distance_meters":2400,"end_datetime":"2026-11-20 18:30:00","id":"hc_5","start_datetime":"2026-11-20 18:00:00","workout_type":"walking"}
+]}
