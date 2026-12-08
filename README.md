@@ -132,12 +132,14 @@ bash verify.sh                     # the whole battery; exits non-zero on any fa
 `verify.sh` runs: the raw-seed guard, a determinism check of the derived sample,
 the unit tests (parsers, acceptance fixtures, empty-file and partial-year handling,
 archetype rule, card spec, and `test/findings.test.mjs`: steps-only display,
-partial-year notice, double-count guard, external-resource audit), a production build,
-and a build smoke check that imports
+partial-year notice, double-count guard, external-resource audit, and
+`test/motion.test.mjs`: count-ups land on the exact formatted value, reduced motion,
+transform/opacity-only keyframes), a production build, and a build smoke check that imports
 every shipped module, runs the engine on the shipped sample and, when a Chromium is
 available (`CHROME=/path/to/chrome`, or a Playwright install under `~/.cache`), opens
-the built site headless with `?selftest=1` to confirm the in-browser engine and the
-1080×1920 PNG export.
+the built site headless with `?selftest=1` to confirm the in-browser engine, the
+1080×1920 PNG export and that the motion settles (the counted headline equals the
+total, one screen left on the stage, progress indicator on the last screen).
 
 Serve `dist/` with any static file server. Opening `index.html` via `file://` works
 for your own uploads but the sample fetch needs HTTP. Handy URLs:
@@ -165,6 +167,16 @@ thin rounded bars for the monthly chart, one progress-bar system across all scre
 No branding, layout or assets from any existing year-in-review product. The card shows
 headline stats only.
 
+Motion (`src/motion.js` + the tokens at the top of `src/styles.css`): headline numbers
+count up over 900 ms on a quartic ease-out, tile and list values over 700 ms, all in
+tabular figures; each screen's blocks rise in with an 80 ms stagger (capped at 7 steps);
+the monthly bars grow from the baseline left to right; screens slide 28 px in the
+direction of travel while the outgoing one slides the other way; the progress segments
+transition to their new position; buttons and the drop zone respond to press within
+100 ms. Everything animates transform and opacity only, runs once, and lands in its final
+state. `prefers-reduced-motion: reduce` disables the choreography (CSS) and the count-ups
+(JS): every element renders in its final state immediately.
+
 ## Project layout
 
 ```
@@ -174,6 +186,7 @@ src/            the app (plain ES modules, served as-is)
   templates.js  DOM-free HTML for the motion/closer screens and the coverage notice (fixture-tested)
   card.js       1080×1920 canvas card
   chart.js      monthly rhythm SVG
+  motion.js     timing/easing system, count-ups, staged reveals, settle() for the selftest
 public/         sample JSON and the race photos
 data/           curated inputs for the sample (verified values, outdoors, race)
 scripts/        build-sample, build, serve, smoke

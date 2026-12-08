@@ -26,3 +26,9 @@ FITNESS-BUILD-PLAN.md
 node_modules/
 .tmp/
 *.log
+
+# Polish-round scaffolding (reference frames and notes) and local evidence
+reference/
+POLISH-NOTES.md
+MICROFIX-NOTES.md
+evidence/

@@ -1,6 +1,8 @@
 // Monthly rhythm bar chart as inline SVG. One series, so: thin rounded bars,
 // a 2px gap, a baseline, direct label on the busiest month only, hover tooltip
 // via <title>. Text stays in ink/muted tokens; the bars carry the accent.
+// Each bar sits in a <g class="barg" style="--k:i"> so the CSS can grow it
+// from the baseline, left to right, when the screen enters (transform only).
 
 import { esc } from "./ui.js";
 
@@ -23,8 +25,10 @@ export function monthlyChart(months, { source, year } = {}) {
       const label = m === busiest && m.count > 0 ? `<text class="val" x="${x + barW / 2}" y="${y - 6}" text-anchor="middle">${m.count}</text>` : "";
       return `<g><title>${esc(m.label)} ${year || ""}: ${m.count} session${m.count === 1 ? "" : "s"}</title>` +
         `<rect class="hit" x="${padL + i * slot}" y="${padT - 10}" width="${slot}" height="${baseY - padT + 10}"/>` +
+        `<g class="barg" style="--k:${i}">` +
         `<rect class="bar ${m.count ? "" : "zero"}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" ry="${r}"/>` +
         `<rect class="bar ${m.count ? "" : "zero"}" x="${x.toFixed(1)}" y="${(baseY - Math.min(h, r)).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.min(h, r).toFixed(1)}"/>` +
+        `</g>` +
         label +
         `<text class="lbl" x="${x + barW / 2}" y="${H - 6}" text-anchor="middle">${esc(m.label[0])}</text></g>`;
     })

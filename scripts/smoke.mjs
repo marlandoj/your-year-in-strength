@@ -24,7 +24,7 @@ const bad = (m) => {
 };
 
 // 1. files + references
-const required = ["index.html", "styles.css", "app.js", "card.js", "chart.js", "ui.js", "templates.js", "engine/stats.js", "engine/loader.js", "sample/marlando-2026.json", "photos/race-finish.jpg"];
+const required = ["index.html", "styles.css", "app.js", "card.js", "chart.js", "ui.js", "motion.js", "templates.js", "engine/stats.js", "engine/loader.js", "sample/marlando-2026.json", "photos/race-finish.jpg"];
 for (const f of required) existsSync(join(DIST, f)) ? ok(`dist/${f}`) : bad(`missing dist/${f}`);
 const html = readFileSync(join(DIST, "index.html"), "utf8");
 for (const m of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) {
@@ -104,6 +104,14 @@ if (!chrome) {
         res.card.type === "image/png" && res.card.pngBytes > 10000 ? ok("headless: PNG export produced") : bad("headless: PNG export too small or wrong type");
         res.steps === A.steps && res.hevyVolumeLbs === A.hevy.volume_lbs ? ok("headless: in-browser engine matches acceptance") : bad("headless: in-browser stats mismatch");
         res.screens === 8 ? ok("headless: all 8 screens rendered") : bad(`headless: ${res.screens} screens`);
+        // Motion settles: the counted headline is the exact total, the stage
+        // holds one screen, and the progress bar sits on the last screen.
+        const mo = res.motion || {};
+        const want = A.steps.toLocaleString("en-US");
+        mo.headline === want ? ok(`headless: motion settled, headline counted up to ${mo.headline}`) : bad(`headless: motion headline ${mo.headline}, want ${want}`);
+        mo.staged > 0 ? ok(`headless: ${mo.staged} staged blocks on the motion screen`) : bad("headless: no staged reveal blocks");
+        mo.settledScreens === 1 ? ok("headless: outgoing screens removed after the transition") : bad(`headless: ${mo.settledScreens} screens left on the stage`);
+        mo.progress === 7 && mo.progressDone === 7 ? ok("headless: progress indicator on screen 8 of 8") : bad(`headless: progress ${mo.progress}/${mo.progressDone}`);
       }
     }
   } catch (e) {

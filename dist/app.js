@@ -8,7 +8,8 @@ import { ARCHETYPES, THRESHOLDS } from "./engine/archetype.js";
 import { fmtInt, fmtKm, fmtTons } from "./engine/format.js";
 import { fmtDate, monthLabel } from "./engine/dates.js";
 import { monthlyChart } from "./chart.js";
-import { esc, el, countUp, fitText } from "./ui.js";
+import { esc, el, fitText } from "./ui.js";
+import { TIMING, reducedMotion, stageReveal, countScreen, settle } from "./motion.js";
 import { eyebrow, motionHtml, closerHtml, loadCoverageHtml, duplicatesNote } from "./templates.js";
 import { renderCardCanvas, canvasToPngBlob, CARD_W, CARD_H } from "./card.js";
 
@@ -178,7 +179,7 @@ function renderOutdoors(stats) {
   const headline = o.confirmed.length || o.outdoorWorkouts.length;
   const unit = o.confirmed.length ? `confirmed outing${o.confirmed.length === 1 ? "" : "s"}` : `outdoor workout${o.outdoorWorkouts.length === 1 ? "" : "s"}`;
   return el(`<section class="screen">${eyebrow(5, "The Outdoors")}
-    <h2 class="huge small">${fmtInt(headline)}</h2>
+    <h2 class="huge small" data-count="${headline}">${fmtInt(headline)}</h2>
     <p class="unit">${esc(unit)}${o.leads.length ? ` · ${o.leads.length} lead${o.leads.length === 1 ? "" : "s"}` : ""}</p>
     <p class="lede">${o.confirmed.length ? "Arizona, on foot and on the water. Confirmed outings are stated as fact; leads are only what the record supports." : "Outdoor sessions found in the workout log."}</p>
     <ul class="list">${items.join("")}</ul>
@@ -230,29 +231,61 @@ function applyPalette(archetype) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", p.bg);
 }
 
+// The progress bar is built once; moving between screens only toggles classes,
+// so the segments' fills transition to their new position instead of being
+// rebuilt (the CSS animates transform only).
+function buildProgress() {
+  $progress.innerHTML = SCREENS.map((s) => `<div class="seg" title="${esc(s.title)}"></div>`).join("");
+}
+
 function renderProgress() {
-  $progress.innerHTML = SCREENS.map((s, i) => `<div class="seg ${i < state.screen ? "done" : i === state.screen ? "cur" : ""}" title="${esc(s.title)}"></div>`).join("");
+  [...$progress.children].forEach((seg, i) => {
+    seg.classList.toggle("done", i < state.screen);
+    seg.classList.toggle("cur", i === state.screen);
+  });
+  $progress.dataset.screen = String(state.screen);
+  $progress.setAttribute("aria-label", `Story progress: ${state.screen + 1} of ${SCREENS.length}, ${SCREENS[state.screen].title}`);
+}
+
+// Directed transition: the outgoing screen slides out the way the story moves
+// (left when going forward, right when going back) while the new one slides in
+// from the other side. Re-rendering the same screen (a file drop on the load
+// screen) swaps in place with a plain fade. Outgoing nodes are removed on
+// animationend with a timer fallback, so the stage never holds more than one
+// settled screen; under reduced motion they are removed at once.
+function retire(node, dir, same) {
+  if (reducedMotion() || same) return node.remove();
+  node.classList.add("leave", dir < 0 ? "leave-back" : "leave-fwd");
+  node.setAttribute("aria-hidden", "true");
+  node.inert = true;
+  const done = () => node.remove();
+  node.addEventListener("animationend", done, { once: true });
+  setTimeout(done, TIMING.screen + 80);
 }
 
 function show(i, dir = 1) {
   i = Math.max(0, Math.min(SCREENS.length - 1, i));
   if (i > 0 && !state.stats) i = 0;
+  const same = i === state.screen && $stage.querySelector(".screen:not(.leave)") != null;
   state.screen = i;
   state.dir = dir;
   document.body.classList.toggle("story", i > 0);
-  $stage.innerHTML = "";
+  $stage.querySelectorAll(".screen.leave").forEach((n) => n.remove());
+  const prevNode = $stage.querySelector(".screen");
+  if (prevNode) retire(prevNode, dir, same);
   const node = SCREENS[i].render(state.stats);
-  if (dir < 0) node.classList.add("back");
+  node.classList.add(same ? "swap" : dir < 0 ? "back" : "fwd");
+  stageReveal(node);
   $stage.appendChild(node);
   renderProgress();
   document.querySelector('[data-nav="prev"]').disabled = i === 0;
   document.querySelector('.navbtns [data-nav="next"]').disabled = i === SCREENS.length - 1;
   // Fit the final (largest) text before any count-up starts.
   node.querySelectorAll(".huge, .arche, .hero-title").forEach((n) => fitText(n));
-  node.querySelectorAll("[data-count]").forEach((n) => countUp(n, Number(n.dataset.count), fmtInt));
+  countScreen(node, fmtInt);
   if (SCREENS[i].id === "load") wireLoad(node);
   if (SCREENS[i].id === "card") wireCard(node);
-  $stage.scrollTop = 0;
+  node.scrollTop = 0;
   history.replaceState(null, "", i === 0 ? location.pathname : `${location.pathname}?screen=${i}${state.loaded?.sampleRun ? "&sample=1" : ""}`);
 }
 
@@ -330,7 +363,9 @@ function wireLoad(node) {
   });
 }
 
-async function loadSample() {
+// `to` is the screen to land on (a deep link lands there directly, so no
+// intermediate screen slides out on the way).
+async function loadSample(to = 1) {
   const btn = document.getElementById("sample");
   if (btn) {
     btn.disabled = true;
@@ -346,7 +381,7 @@ async function loadSample() {
       show(0);
       return null;
     }
-    show(1);
+    show(to > 0 ? to : 1);
     return r;
   } catch (e) {
     state.loaded = { loaded: [], errors: [`The sample could not be loaded (${e.message}). Serve the built site over HTTP rather than file://.`], years: [], year: null, empty: true };
@@ -375,6 +410,7 @@ function wireCard(node) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       btn.textContent = "Saved · PNG 1080×1920";
+      btn.classList.add("saved");
     } catch (e) {
       btn.textContent = `Could not export: ${e.message}`;
     } finally {
@@ -404,8 +440,15 @@ async function selftest() {
     const s = state.stats;
     const canvas = renderCardCanvas(s);
     const blob = await canvasToPngBlob(canvas);
+    // Motion must settle: after the count-up the headline is the exact
+    // formatted total, and nothing is left in flight.
+    show(1);
+    await settle();
+    const motionHeadline = $stage.querySelector(".huge[data-count]")?.textContent ?? null;
+    const motionStaged = $stage.querySelectorAll(".screen:not(.leave) .rv").length;
     // Walk every screen to make sure each renders without throwing.
-    for (let i = 1; i < SCREENS.length; i++) show(i);
+    for (let i = 2; i < SCREENS.length; i++) show(i);
+    await settle();
     out.textContent = JSON.stringify({
       ok: true,
       steps: s.motion.steps,
@@ -418,6 +461,14 @@ async function selftest() {
       archetype: s.archetype.id,
       card: { width: canvas.width, height: canvas.height, pngBytes: blob.size, type: blob.type },
       screens: SCREENS.length,
+      motion: {
+        headline: motionHeadline,
+        staged: motionStaged,
+        settledScreens: $stage.querySelectorAll(".screen").length,
+        progress: Number($progress.dataset.screen),
+        progressDone: $progress.querySelectorAll(".seg.done").length,
+        reduced: reducedMotion(),
+      },
     });
   } catch (e) {
     out.textContent = JSON.stringify({ ok: false, error: String(e && e.stack || e) });
@@ -427,13 +478,11 @@ async function selftest() {
 // ------------------------------------------------------------------ boot
 
 applyPalette(null);
+buildProgress();
 if (params.has("selftest")) {
   selftest();
 } else if (params.has("sample")) {
-  loadSample().then((r) => {
-    const n = Number(params.get("screen"));
-    if (r && n > 0) show(n);
-  });
+  loadSample(Number(params.get("screen")) || 1);
 } else {
   show(0);
 }

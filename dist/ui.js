@@ -25,23 +25,5 @@ export function fitText(node, minPx = 36) {
   }
 }
 
-export const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// Count a number up inside an element over ~900ms. Formatting is delegated so
-// the final frame is exactly the formatted target.
-export function countUp(node, target, format, duration = 900) {
-  if (!node) return;
-  if (reducedMotion() || !Number.isFinite(target) || target <= 0) {
-    node.textContent = format(target);
-    return;
-  }
-  const t0 = performance.now();
-  const step = (t) => {
-    const p = Math.min(1, (t - t0) / duration);
-    const eased = 1 - Math.pow(1 - p, 3);
-    node.textContent = format(Math.round(target * eased));
-    if (p < 1) requestAnimationFrame(step);
-    else node.textContent = format(target);
-  };
-  requestAnimationFrame(step);
-}
+// Count-ups, staged reveals and the settle() hook live in motion.js.
+export { countUp, reducedMotion } from "./motion.js";
