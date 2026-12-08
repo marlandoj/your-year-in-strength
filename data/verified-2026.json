@@ -1,0 +1,29 @@
+{
+  "_comment": "Verified acceptance values from DATA-NOTES.md (operator, 2026-12-07). The sample generator uses the Health Connect totals to size the Jan 1 - Sep 20 aggregate-only span; the tests assert the engine reproduces every value from the generated sample.",
+  "data_as_of": "2026-12-07",
+  "health_connect": {
+    "range": ["2026-01-01", "2026-12-06"],
+    "total_steps": 1588882,
+    "total_distance_km": 359.2,
+    "total_active_kcal": 23705,
+    "best_week_start": "2026-11-30",
+    "best_week_steps": 121711,
+    "workout_sessions": 224,
+    "workout_range": ["2026-01-03", "2026-12-06"]
+  },
+  "hevy_2026": {
+    "sessions": 155,
+    "range": ["2026-01-05", "2026-12-03"],
+    "sets": 2996,
+    "reps": 34707,
+    "volume_lbs": 3324178,
+    "active_weeks": 48,
+    "longest_weekly_streak": 48,
+    "heaviest": [
+      ["Hip Thrust (Barbell)", 405],
+      ["Leg Press (Machine)", 265],
+      ["Bench Press (Barbell)", 255],
+      ["Deadlift (Barbell)", 225]
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "_comment": "Hot Chocolate Run 15K, Phoenix, Dec 6 2026. Times from the official results table (seed screenshot). Start time = finish clock time minus chip time.",
+  "name": "Hot Chocolate Run 15K",
+  "date": "2026-12-06",
+  "start": "2026-12-06T08:44:47",
+  "end": "2026-12-06T10:30:26",
+  "place": "Phoenix, Arizona",
+  "distance_km": 15.0,
+  "distance_mi": 9.3,
+  "time_s": 6339,
+  "pace_sec_per_mi": 681,
+  "splits": [
+    { "label": "3.2 mi", "distance_mi": 3.2, "time_s": 2185 },
+    { "label": "6 mi", "distance_mi": 6.0, "time_s": 3962 },
+    { "label": "8.7 mi", "distance_mi": 8.7, "time_s": 5869 },
+    { "label": "Finish", "distance_mi": 9.3, "time_s": 6339 }
+  ],
+  "photo": "photos/race-finish.jpg",
+  "photo_credit": "Finish-line photo from the event's photo service, supplied by the runner."
+}

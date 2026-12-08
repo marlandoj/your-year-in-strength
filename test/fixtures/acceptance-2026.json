@@ -1,0 +1,31 @@
+{
+  "_comment": "Verified acceptance values from DATA-NOTES.md. The engine's output on public/sample/marlando-2026.json must equal these exactly.",
+  "year": 2026,
+  "steps": 1588882,
+  "distance_km": 359.2,
+  "best_week_start": "2026-11-30",
+  "best_week_steps": 121711,
+  "runner_up_week_start": "2026-09-28",
+  "runner_up_week_steps": 101361,
+  "tracked_workouts": 224,
+  "hevy": {
+    "sessions": 155,
+    "first": "2026-01-05",
+    "last": "2026-12-03",
+    "sets": 2996,
+    "reps": 34707,
+    "volume_lbs": 3324178,
+    "volume_tons": 1662,
+    "active_weeks": 48,
+    "longest_weekly_streak": 48,
+    "heaviest": [
+      ["Hip Thrust (Barbell)", 405],
+      ["Leg Press (Machine)", 265],
+      ["Bench Press (Barbell)", 255],
+      ["Back Extension (Machine)", 235],
+      ["Deadlift (Barbell)", 225]
+    ]
+  },
+  "race": { "name": "Hot Chocolate Run 15K", "date": "2026-12-06", "time_s": 6339, "pace_sec_per_mi": 681 },
+  "archetype": "relentless"
+}

@@ -1,0 +1,43 @@
+{
+  "_comment": "Transcribed from the seed's location-evidence inventory (compiled 2026-12-06). Confirmed = a record states he was there doing it. Lead = the record supports a plan or a habit, not a visit. Nothing here is inferred beyond what the inventory says.",
+  "confirmed": [
+    {
+      "date": "2026-10-04",
+      "place": "South Mountain, Phoenix",
+      "activity": "Hike",
+      "note": "Shared his live location from the trail, then confirmed he was hiking South Mountain."
+    },
+    {
+      "date": "2026-12-05",
+      "place": "East Mesa",
+      "activity": "Hike",
+      "note": "Said on a call that morning that he was out hiking in east Mesa, the day before the race."
+    }
+  ],
+  "leads": [
+    {
+      "date": "2026-10-10",
+      "place": "Brown Road Hill / Red Mountain Trail, Mesa",
+      "activity": "Hike",
+      "note": "Asked for directions to the hill that morning. An outing that day is likely, never confirmed."
+    },
+    {
+      "date": "2026-10-25",
+      "place": "Butcher Jones Beach, Saguaro Lake",
+      "activity": "Paddle day",
+      "note": "A weather check was run for Butcher Jones for that Sunday (clear, 78°F). No record confirms he went."
+    },
+    {
+      "date": "2026-10-30",
+      "place": "A river, Arizona",
+      "activity": "Paddle boarding",
+      "note": "His own paddleboard river photo surfaced on this date, so at least one paddle outing happened on or before it. The river and the day are not in the record."
+    },
+    {
+      "date": "2026-11-01",
+      "place": "Dobbins Trail, South Mountain",
+      "activity": "Hike",
+      "note": "By his own account a repeat trail (he parks by Mystery Castle). Proves a habit, not a visit on this date."
+    }
+  ]
+}

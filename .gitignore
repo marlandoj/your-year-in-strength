@@ -1,0 +1,27 @@
+# Raw personal data from the build seed: workspace input only, never committed.
+hevy-workouts.csv
+hevy-summary.json
+workouts-*.json
+metrics-weekly-*.json
+sleep-*.json
+summary-*-synced.json
+location-evidence.md
+seed/
+data-census/
+*.seed.tar.gz
+# seed copies at the root only; the shipped copies live in public/photos and dist/photos
+/race-finish.jpg
+/race-course.jpg
+
+# Factory / task scaffolding
+.factory-seed.json
+run.log
+TASK.md
+RESULT.md
+DATA-NOTES.md
+FITNESS-BUILD-PLAN.md
+
+# Build and tooling
+node_modules/
+.tmp/
+*.log

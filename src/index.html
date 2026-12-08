@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Your Year in Strength: turn a year of your own fitness data into a tap-through story. Runs entirely in your browser." />
+  <meta name="theme-color" content="#1a0b1e" />
+  <title>Your Year in Strength</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a0b1e'/%3E%3Cpath d='M14 40h36M18 24v32M46 24v32M26 20v40M38 20v40' stroke='%23f2c14e' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-build="__BUILD__">
+  <a class="skip" href="#stage">Skip to story</a>
+  <div id="app">
+    <header id="progress" aria-label="Story progress"></header>
+    <main id="stage" tabindex="-1" aria-live="polite"></main>
+    <div class="tap tap-left" data-nav="prev" aria-hidden="true"></div>
+    <div class="tap tap-right" data-nav="next" aria-hidden="true"></div>
+    <nav class="navbtns" aria-label="Navigate">
+      <button type="button" data-nav="prev" aria-label="Previous screen">‹</button>
+      <button type="button" data-nav="next" aria-label="Next screen">›</button>
+    </nav>
+  </div>
+  <noscript><p class="noscript">This story is built from your file in your browser, so it needs JavaScript. Nothing is uploaded.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

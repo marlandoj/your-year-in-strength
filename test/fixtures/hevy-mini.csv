@@ -1,0 +1,11 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_lbs","reps","distance_miles","duration_seconds","rpe"
+"Upper A","5 Jan 2026, 05:00","5 Jan 2026, 05:58","","Bench Press (Barbell)",,"",0,"warmup",95,10,,,
+"Upper A","5 Jan 2026, 05:00","5 Jan 2026, 05:58","","Bench Press (Barbell)",,"",1,"normal",135,8,,,
+"Upper A","5 Jan 2026, 05:00","5 Jan 2026, 05:58","","Bench Press (Barbell)",,"",2,"normal",155,5,,,
+"Upper A","5 Jan 2026, 05:00","5 Jan 2026, 05:58","","Lateral Raise (Dumbbell)",,"note, with ""quotes""",0,"normal",15,12,,,
+"Upper A","5 Jan 2026, 05:00","5 Jan 2026, 05:58","","Stair Machine (Floors)",,"",0,"normal",,,0.5,600,
+"Lower A","7 Jan 2026, 17:30","7 Jan 2026, 18:20","leg day","Squat (Barbell)",,"",0,"normal",185,5,,,
+"Lower A","7 Jan 2026, 17:30","7 Jan 2026, 18:20","leg day","Squat (Barbell)",,"",1,"normal",185,5,,,
+"Lower A","7 Jan 2026, 17:30","7 Jan 2026, 18:20","leg day","Leg Press (Machine)",,"",0,"normal",270.5,10,,,
+"Lower A","19 Jan 2026, 17:30","19 Jan 2026, 18:10","","Squat (Barbell)",,"",0,"normal",205,3,,,
+"Lower A","20 Dec 2025, 09:00","20 Dec 2025, 09:50","","Deadlift (Barbell)",,"",0,"normal",225,5,,,
